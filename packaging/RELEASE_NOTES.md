@@ -35,4 +35,4 @@ One click on Home: picks every safe speed-up this PC needs, applies them with on
 
 ## Tested
 
-Built and tested on a Windows machine (GitHub Actions, Windows Server 2025) before release. Not yet tried on a home Windows 10/11 PC with a graphics card or laptop battery — see [known limitations](https://github.com/REPOSITORY/blob/COMMIT/docs/LIMITATIONS.md).
+Built and tested on Windows before release (GitHub Actions: Windows Server 2025, plus Windows Server 2022 in every validation run). Not yet tried on a home Windows 10/11 PC with a graphics card or laptop battery — see [known limitations](https://github.com/REPOSITORY/blob/COMMIT/docs/LIMITATIONS.md).
