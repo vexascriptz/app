@@ -5,9 +5,9 @@
 | Suite | Tests | Runs on | What it covers |
 |---|---|---|---|
 | `tests/SoftReset.Core.Tests` | 181 | Linux and Windows | Auto optimize planning (power, graphics, startup, cleanup, settings; visuals reduced only on weak hardware; running it twice changes nothing); every diagnostic rule against fixtures; every optimization action's apply → verify → rollback against the simulated PC (including admin actions through the elevated helper, UAC decline, failure part-way, interrupted changes); temp cleanup keeps anything new to the folder; file organizer apply/undo/never-overwrite; knowledge-base integrity (all 245 settings have all fields, safe controls, valid read specs; processes; app guides; GPU settings); PDF structure; output parsers; sessions; storage. |
-| `tests/SoftReset.App.Tests` | 40 | Linux and Windows | The real application window rendered headlessly and driven with mouse clicks and keyboard input: admin prompt at start-up (rules, banner, setting); Home check-up labels every reading and Fix turns a line Good; labels on Graphics, Running programs, Windows settings, Speed up & fix, Find problems; Auto optimize from Home (one permission prompt, Undo all), running it twice finds nothing, Graphics-only auto, every setting has Apply/Open and Apply works, every problem has Fix/Open and Fix all rescans; every page opens; approve → apply → verify → undo; declining approval; declined UAC; settings change undone from Undo changes; display change auto-revert; file organizer apply and undo; typed confirmation for data removal; protected processes. Also produces the screenshots in `docs/screenshots`. |
+| `tests/SoftReset.App.Tests` | 43 | Linux and Windows | The real application window rendered headlessly and driven with mouse clicks and keyboard input: admin prompt at start-up (rules, banner, setting); Customer report start → fix → finish → PDF, sensitive-text block, cancel; Home check-up labels every reading and Fix turns a line Good; labels on Graphics, Running programs, Windows settings, Speed up & fix, Find problems; Auto optimize from Home (one permission prompt, Undo all), running it twice finds nothing, Graphics-only auto, every setting has Apply/Open and Apply works, every problem has Fix/Open and Fix all rescans; every page opens; approve → apply → verify → undo; declining approval; declined UAC; settings change undone from Undo changes; display change auto-revert; file organizer apply and undo; typed confirmation for data removal; protected processes. Also produces the screenshots in `docs/screenshots`. |
 | `tests/SoftReset.Windows.Tests` | 18 | Windows only (skipped elsewhere) | Real registry, WMI, event logs, signatures, services, Task Scheduler, startup, installed apps, power, displays, network, GPU, live metrics; all 35 rules on real data; all 245 settings read; every action inspected and previewed on real Windows without changing anything. Four tests change the real machine and restore it (Explorer option, power plan, DNS flush, and a full Auto optimize → run again finds nothing → Undo all) — they run only with `SOFTRESET_ALLOW_SYSTEM_CHANGES=1`, in their own CI step, one test at a time. |
-| `SoftResetConsole.exe --self-test` | 15 checks | Windows | The published executable's own read-only validation, including the PC check-up labels on real data (`checkup.json`). |
+| `SoftResetConsole.exe --self-test` | 16 checks | Windows | The published executable's own read-only validation, including the PC check-up labels on real data (`checkup.json`) and a sample customer report PDF. |
 | `SoftResetConsole.exe --capture-pages` | every page | Windows | The published executable opens every page against real data and saves screenshots. |
 
 Run locally:
@@ -17,6 +17,27 @@ dotnet test SoftReset.sln
 ```
 
 ## Recorded results
+
+### Version 1.3.0 (Customer report; two Windows versions) — GitHub Actions run 20
+
+[Run 46338159554](https://github.com/vexascriptz/app/actions/runs/46338159554), two runners side by side (both elevated VMs, no GPU):
+
+| | Windows Server 2025 (build 26100, Windows 11 24H2 family) | Windows Server 2022 (build 20348, Windows 10 21H2 family) |
+|---|---|---|
+| Core | **181 passed** | **181 passed** |
+| UI | **43 passed** | **43 passed** |
+| Real Windows | **18 passed**, 0 skipped | **18 passed**, 0 skipped |
+| `--self-test` | **16/16 passed** | **16/16 passed** |
+| Settings readable / not applicable | 153 / 8 | 144 / 16 (newer-Windows settings correctly marked not applicable) |
+| Customer report PDF on real data | written | written |
+| `--capture-pages` | every page captured | every page captured |
+
+On build 20348 the check-up says "Windows Update: Unknown" because that image doesn't expose update
+history — the app says so rather than guessing. That runner also reported a real device problem
+(a virtual network adapter not working), which is plausible on that VM.
+
+Fixed along the way: run 19 showed Auto optimize staying disabled for a few seconds after a fix while
+Home refreshed its check-up, so a click was ignored. The refresh now runs in the background.
 
 ### Version 1.2.0 (admin prompt on open, Good/Bad labels) — real Windows, GitHub Actions run 17
 
