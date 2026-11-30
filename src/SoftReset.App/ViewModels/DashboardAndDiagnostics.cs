@@ -83,16 +83,21 @@ public sealed partial class DashboardViewModel : PageViewModel
     [RelayCommand] private async Task RunDiagnostics() { Shell.Main.Navigate(Shell.Main.Diagnostics); await Shell.Main.Diagnostics.ScanCommand.ExecuteAsync(null); }
     [RelayCommand] private void OpenHistory() => Shell.Main.Navigate(Shell.Main.History);
     [RelayCommand] private void OpenTool(NavItem item) => Shell.Main.Navigate(item.Page);
-    [RelayCommand] private async Task AutoOptimize() { await Auto.RunAsync(Core.Optimization.AutoScope.Everything, "Auto optimize this PC"); RefreshUndoAuto(); await CheckNowAsync(); }
-    [RelayCommand] private async Task UndoAuto() { await Auto.UndoLastAsync(); RefreshUndoAuto(); await CheckNowAsync(); }
+    // The check-up refreshes in the background so the buttons are usable again straight away.
+    [RelayCommand] private async Task AutoOptimize() { await Auto.RunAsync(Core.Optimization.AutoScope.Everything, "Auto optimize this PC"); RefreshUndoAuto(); _ = CheckNowAsync(); }
+    [RelayCommand] private async Task UndoAuto() { await Auto.UndoLastAsync(); RefreshUndoAuto(); _ = CheckNowAsync(); }
 
     /// <summary>A quick read-only scan (about a second of CPU sampling) that fills the check-up.</summary>
     [RelayCommand]
     private async Task CheckNow() => await CheckNowAsync();
 
+    private bool _checkAgain;
+
     public async Task CheckNowAsync()
     {
-        if (IsChecking) return;
+        // Asked while a check is running (e.g. right after a fix): run once more when it ends,
+        // so the list never shows values from before the fix.
+        if (IsChecking) { _checkAgain = true; return; }
         IsChecking = true;
         try
         {
@@ -102,6 +107,7 @@ public sealed partial class DashboardViewModel : PageViewModel
         }
         catch (Exception ex) { S.Log($"Check-up failed: {ex}"); Dialogs.Toast("Couldn't finish the check-up. Try Find problems.", ToastKind.Warning); }
         finally { IsChecking = false; }
+        if (_checkAgain) { _checkAgain = false; await CheckNowAsync(); }
     }
 
     private void BuildCheckup(DiagnosticReport report)
@@ -139,7 +145,7 @@ public sealed partial class DashboardViewModel : PageViewModel
             return;
         }
         RefreshUndoAuto();
-        await CheckNowAsync();
+        _ = CheckNowAsync();
     }
 }
 

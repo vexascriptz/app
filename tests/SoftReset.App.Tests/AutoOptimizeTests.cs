@@ -54,6 +54,8 @@ public class AutoOptimizeTests
         await h.AnswerDialogAsync<AutoPlanDialogViewModel>("AutoOptimizeConfirmButton", 30_000);
         await h.AnswerDialogAsync<KeepChangesDialogViewModel>("KeepButton", 30_000);
         await h.AnswerDialogAsync<AutoResultDialogViewModel>("AutoOkButton", 30_000);
+        // Usable straight away, even while the check-up refreshes in the background.
+        await h.WaitAsync(() => h.Vm.Dashboard.AutoOptimizeCommand.CanExecute(null), 2_000);
 
         h.Click(h.Find<Button>("AutoOptimizeButton"));
         await h.WaitAsync(() => h.Vm.Toasts.Any(t => t.Text.StartsWith("Already optimized")), 30_000);
