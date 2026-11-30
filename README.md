@@ -50,6 +50,7 @@ Every page also has its own one-click button, and every problem and setting has 
 | **Apps** | Installed programs with fixes for common problems, repair, and uninstall. |
 | **Organize files** | Sort a messy folder and find duplicate files. Nothing is deleted. |
 | **Undo changes** | Everything the app has changed. Click one to undo it. |
+| **Customer report** | Optional. Type what's wrong, click Start, fix things, click Finish: you get a before-and-after PDF for the customer. |
 | **About** | Where the app keeps its data, and a button to delete it. |
 
 ## Safe by design

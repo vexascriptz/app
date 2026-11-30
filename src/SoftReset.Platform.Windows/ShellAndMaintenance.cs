@@ -52,6 +52,9 @@ internal sealed partial class WindowsShellService : IShellService
             case LaunchKind.RevealFile:
                 if (!File.Exists(target.Target) && !Directory.Exists(target.Target)) { reason = "File not found."; return false; }
                 return true;
+            case LaunchKind.PdfDocument:
+                if (!target.Target.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || !File.Exists(target.Target)) { reason = "PDF not found."; return false; }
+                return true;
             case LaunchKind.InstalledApplication:
                 if (!target.Target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(target.Target)) { reason = "Application not found."; return false; }
                 return true;
@@ -90,6 +93,7 @@ internal sealed partial class WindowsShellService : IShellService
                 LaunchKind.RevealFile => new ProcessStartInfo(Path.Combine(_folders.WindowsDir, "explorer.exe"), $"/select,\"{target.Target}\"") { UseShellExecute = true },
                 LaunchKind.InstalledApplication => new ProcessStartInfo(target.Target) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(target.Target) ?? "" },
                 LaunchKind.AppsFolder => new ProcessStartInfo(Path.Combine(_folders.WindowsDir, "explorer.exe"), $"shell:AppsFolder\\{target.Target}") { UseShellExecute = true },
+                LaunchKind.PdfDocument => new ProcessStartInfo(target.Target) { UseShellExecute = true },
                 _ => throw new NotSupportedException(),
             };
             Process.Start(psi)?.Dispose();

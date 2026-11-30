@@ -67,6 +67,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDialogService
         Files = new FilesViewModel(Shell);
         History = new HistoryViewModel(Shell);
         Data = new DataViewModel(Shell);
+        Report = new ReportViewModel(Shell);
         NavItems = new ObservableCollection<NavItem>
         {
             new("Home", "IconHome", Dashboard, ""),
@@ -78,6 +79,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDialogService
             new("Apps", "IconApps", Apps, "Repair or remove installed programs"),
             new("Organize files", "IconFolder", Files, "Tidy a folder, find duplicates"),
             new("Undo changes", "IconHistory", History, "Everything this app changed"),
+            new("Customer report", "IconDocument", Report, "Before-and-after PDF for the customer"),
             new("About", "IconInfo", Data, "Saved data and app info"),
         };
         _selectedNav = NavItems[0];
@@ -98,6 +100,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDialogService
     public FilesViewModel Files { get; }
     public HistoryViewModel History { get; }
     public DataViewModel Data { get; }
+    public ReportViewModel Report { get; }
     public ObservableCollection<NavItem> NavItems { get; }
     public ObservableCollection<ToastItem> Toasts { get; } = new();
 

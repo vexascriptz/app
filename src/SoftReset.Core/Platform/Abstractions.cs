@@ -393,6 +393,8 @@ public enum LaunchKind
     InstalledApplication,
     /// <summary>Opens a Store app by AUMID via shell:AppsFolder.</summary>
     AppsFolder,
+    /// <summary>Opens a PDF this app created, in the default PDF viewer (only .pdf files).</summary>
+    PdfDocument,
 }
 
 public sealed record LaunchTarget(LaunchKind Kind, string Target, string? Arguments = null)

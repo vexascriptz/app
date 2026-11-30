@@ -8,12 +8,14 @@ exercised the behaviour; anything else is listed as unverified.
 The console was developed in a Linux environment with **no access to a Windows 10/11 desktop**.
 Verification therefore happened in three layers:
 
-1. **Linux, simulated PC** — 136 core tests and 10 headless UI tests drive the real engine and the real
+1. **Linux, simulated PC** — 181 core tests and 43 headless UI tests drive the real engine and the real
    application window against a simulated Windows PC. These prove the logic, the safety flow (preview →
    approval → backup → apply → verify → rollback), and that every page and button works. They do not
    prove that the Windows APIs behave as expected.
-2. **Real Windows, GitHub Actions `windows-latest`** — the [Windows build and validation workflow](../.github/workflows/windows-validation.yml)
-   builds the solution, runs all test suites including 16 Windows-only tests against the real OS
+2. **Real Windows, GitHub Actions** on two Windows generations — `windows-latest` (Server 2025, build 26100,
+   the Windows 11 24H2 family) and `windows-2022` (build 20348, the Windows 10 21H2 family). The
+   [Windows build and validation workflow](../.github/workflows/windows-validation.yml)
+   builds the solution, runs all test suites including 18 Windows-only tests against the real OS
    (registry, WMI, event logs, signatures, services, Task Scheduler, power plans, settings catalogue,
    every action's inspection), publishes the single-file executable, and runs that executable's
    `--self-test` and `--capture-pages` modes. See [TESTING.md](TESTING.md) for the recorded results.

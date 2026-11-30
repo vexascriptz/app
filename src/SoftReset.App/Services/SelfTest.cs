@@ -62,6 +62,15 @@ public static class SelfTest
                 File.WriteAllBytes(Path.Combine(outDir, "diagnostic-report.pdf"), ReportBuilder.BuildDiagnosticReport(report));
                 return $"{report.RulesEvaluated} rules, {report.Findings.Count} findings, health {report.HealthScore}: " + string.Join("; ", report.Findings.Take(12).Select(f => $"[{f.Severity}] {f.Title}"));
             });
+            Do("Customer report PDF", () =>
+            {
+                var report = new DiagnosticEngine().Analyze(snap);
+                var session = new Core.Sessions.CustomerSession { CustomerName = "Self-test", Concerns = { new Core.Sessions.CustomerConcern { Text = "Sample concern" } } };
+                var pdf = ReportBuilder.BuildSessionReport(new ReportInput { Session = session, Baseline = report, FollowUp = report });
+                if (pdf.Length < 1000 || System.Text.Encoding.ASCII.GetString(pdf, 0, 4) != "%PDF") throw new Exception("Not a valid PDF.");
+                File.WriteAllBytes(Path.Combine(outDir, "sample-customer-report.pdf"), pdf);
+                return $"{pdf.Length / 1024} KB written (sample-customer-report.pdf)";
+            });
             Do("PC check-up labels", () =>
             {
                 var items = PcCheckup.Build(snap, DateTimeOffset.Now);

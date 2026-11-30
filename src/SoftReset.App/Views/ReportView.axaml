@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SoftReset.App.ViewModels"
+             xmlns:safety="using:SoftReset.Core.Safety"
+             xmlns:sess="using:SoftReset.Core.Sessions"
+             xmlns:app="using:SoftReset.App"
+             x:Class="SoftReset.App.Views.ReportView" x:DataType="vm:ReportViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="32,4,32,32" Spacing="16" MaxWidth="820" HorizontalAlignment="Left">
+
+      <!-- 1. Start -->
+      <Border Classes="card" IsVisible="{Binding IsIdle}" x:Name="StartCard">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h3" Text="Start a report" />
+          <TextBlock Classes="muted wrap" Text="1. Start: the app checks the PC.   2. Fix things on any page.   3. Finish: it checks again and makes the PDF." />
+          <TextBox Text="{Binding CustomerName}" Watermark="Customer name (optional)" MaxWidth="360" HorizontalAlignment="Left" x:Name="CustomerNameBox" />
+          <TextBox Text="{Binding Concerns}" Watermark="What's wrong? One problem per line, e.g. &quot;Slow to start&quot;" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" x:Name="ConcernsBox" />
+          <Border Classes="notice" IsVisible="{Binding ConcernsWarning, Converter={x:Static app:Converters.NotNull}}">
+            <TextBlock Classes="body" Text="{Binding ConcernsWarning}" TextWrapping="Wrap" />
+          </Border>
+          <Button Classes="primary" Command="{Binding StartCommand}" IsEnabled="{Binding !Working}" Padding="22,12" x:Name="StartReportButton">
+            <StackPanel Orientation="Horizontal" Spacing="8"><Path Classes="icon" Data="{StaticResource IconPlay}" Stroke="White" Width="15" Height="15" /><TextBlock Text="Start" /></StackPanel>
+          </Button>
+          <TextBlock Classes="muted small wrap" Text="Don't type passwords or card numbers here. Reports stay on this PC in the app's folder." />
+        </StackPanel>
+      </Border>
+
+      <!-- 2. In progress -->
+      <Border Classes="hero" IsVisible="{Binding IsRunning}" x:Name="RunningCard">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Classes="h3" Text="Report in progress" />
+              <TextBlock Classes="muted" Text="{Binding StartedText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Button Classes="ghost small" Content="Cancel report" Command="{Binding CancelCommand}" />
+              <Button Classes="primary" Command="{Binding FinishCommand}" IsEnabled="{Binding !Working}" Padding="22,12" x:Name="FinishReportButton">
+                <StackPanel Orientation="Horizontal" Spacing="8"><Path Classes="icon" Data="{StaticResource IconDocument}" Stroke="White" Width="15" Height="15" /><TextBlock Text="Finish and make PDF" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Active.Concerns, FallbackValue={x:Null}}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="sess:CustomerConcern">
+                <TextBlock Classes="body" Text="{Binding Text, StringFormat='• {0}'}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="body" FontWeight="SemiBold" Text="{Binding ChangesText}" TextWrapping="Wrap" VerticalAlignment="Center" x:Name="ChangesText" />
+            <Button Grid.Column="1" Classes="secondary small" Content="Refresh" Command="{Binding RefreshProgressCommand}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding ChangesSoFar}" IsVisible="{Binding HasChanges}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="safety:ChangeRecord">
+                <Border Classes="soft" Margin="0,0,0,6" Padding="12,8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding Status, Converter={x:Static app:Converters.StatusText}}" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- 3. Done -->
+      <Border Classes="success" IsVisible="{Binding IsDone}" MinWidth="640" x:Name="DoneCard">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h3" Text="Report ready" />
+          <TextBlock Classes="body" Text="{Binding ResultText}" x:Name="ResultText" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="primary" Content="Open PDF" Command="{Binding OpenPdfCommand}" x:Name="OpenPdfButton" />
+            <Button Classes="secondary" Content="Show in folder" Command="{Binding OpenFolderCommand}" />
+            <Button Classes="secondary" Content="New report" Command="{Binding NewReportCommand}" x:Name="NewReportButton" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Past reports -->
+      <Border Classes="card" IsVisible="{Binding HasPast}" MinWidth="640">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h3" Text="Past reports" />
+          <ItemsControl ItemsSource="{Binding Past}" x:Name="PastReports">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PastReport">
+                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" />
+                      <TextBlock Classes="muted small" Text="{Binding Detail}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="secondary small" Content="Open" Command="{Binding OpenCommand}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button Grid.Column="2" Classes="ghost small" Content="Delete" Command="{Binding DeleteCommand}" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

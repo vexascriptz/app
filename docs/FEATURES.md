@@ -21,7 +21,7 @@ Legend for the **Verified by** column:
 | Plain labels next to every reading (Good / Warm / Hot / Low / Problem / Unknown) with a one-line meaning: Home check-up (temperatures, drives, startup apps, power plan, monitors, driver age, antivirus, firewall, updates, last restart, internet, Wi-Fi, battery), live CPU/memory, Graphics, Running programs, Windows settings, Speed up & fix, Find problems | Core (`RatingsTests`), UI (`CheckupTests`, `LabelsTests`) |
 | Portable data folder next to the exe, fallback to `%LOCALAPPDATA%` | Core (`AppPaths_PortableWhenWritable_FallbackOtherwise`) |
 | Interrupted changes detected at next start | Core (`InterruptedRecords_AreRecoveredAtStartup`, `Journal_SkipsCorruptRecords`) |
-| All 10 pages open and render a real view | UI (`Every_navigation_item_opens_its_page`, `Every_page_renders_with_data`), Capture |
+| All 11 pages open and render a real view | UI (`Every_navigation_item_opens_its_page`, `Every_page_renders_with_data`), Capture |
 | Delete all saved data with typed confirmation | UI (`Removing_all_data_requires_typing_DELETE`) |
 | Demo mode with a simulated customer PC | UI (all), launched under a virtual display |
 
@@ -105,6 +105,16 @@ Legend for the **Verified by** column:
 | Byte-for-byte duplicates (full hash for large files) | Core (`Duplicates_FoundByContentNotName`, `Duplicates_LargeFilesUseFullHash`) |
 | Preview, approval, apply, undo — never deletes or overwrites | Core (`Execute_ThenUndo_RestoresEveryFile`, `Execute_NeverOverwrites`, `Undo_RefusesToOverwriteNewFileAtOriginalLocation`), UI (`File_organizer_moves_only_after_approval…`) |
 | Skips recent files, shortcuts, cloud placeholders; refuses system folders | Core |
+
+## Customer report (optional)
+
+| Feature | Verified by |
+|---|---|
+| Type the customer's name and concerns, Start saves a "before" scan; a report in progress survives restarts | UI (`Start_fix_something_finish_and_the_pdf_lists_the_change`) |
+| Fixes made on any page are listed live ("changes so far") from the change journal | UI (same test) |
+| Finish scans again and writes a PDF: concerns, findings with evidence, every change and whether it can be undone, before/after measurements, what's still worth attention | UI (same test; PDF saved as a CI artifact), Core (`SessionReport…`), Self-test (`Customer report PDF`) |
+| Passwords, card numbers and ID numbers in the text are flagged and the report won't start | UI (`Passwords_in_the_concerns_are_flagged…`), Core (`SensitiveText`) |
+| Cancel throws the report away; past reports can be reopened or deleted; "Delete all saved data" removes them | UI (`Cancel_throws_the_report_away`) |
 
 ## Undo changes and safety
 

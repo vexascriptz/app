@@ -458,6 +458,11 @@ internal sealed class SimShell : IShellService
             reason = "URI scheme is not allow-listed.";
             return false;
         }
+        if (target.Kind == LaunchKind.PdfDocument && (!target.Target.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || !File.Exists(target.Target)))
+        {
+            reason = "PDF not found.";
+            return false;
+        }
         return true;
     }
 }

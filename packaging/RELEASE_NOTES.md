@@ -8,6 +8,11 @@ A portable Windows 10/11 tool for fixing PCs. No install, no account, no interne
 
 If Windows says "unknown publisher", click **More info → Run anyway** (the app isn't code-signed yet). To try it without touching the PC, run `SoftResetConsole.exe --demo`.
 
+## New in 1.3
+
+- **Customer report (optional page).** Type what's wrong, click **Start** (it checks the PC), fix things anywhere in the app, then click **Finish** — you get a before-and-after PDF listing every change. Past reports are kept on the page.
+- Checked on two Windows versions before release (Windows 11 24H2 and Windows 10 21H2 families).
+
 ## New in 1.2
 
 - **Asks for admin rights when it opens**, so scans see everything (like drive temperatures) and fixes don't each need their own prompt. Say No and it still works — there's a "Give admin rights" button.

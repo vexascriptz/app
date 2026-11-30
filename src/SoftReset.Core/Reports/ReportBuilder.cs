@@ -38,11 +38,9 @@ public static class ReportBuilder
 
         flow.Title("PC Service Report", $"{s.StartedAt.LocalDateTime:dddd d MMMM yyyy}  ·  Session {s.Id}");
 
-        var who = new List<(string, string)>
-        {
-            ("Technician", Or(s.TechnicianName)),
-            ("Customer", Or(s.CustomerName, "Not recorded")),
-        };
+        var who = new List<(string, string)>();
+        if (!string.IsNullOrWhiteSpace(s.TechnicianName)) who.Add(("Technician", s.TechnicianName));
+        who.Add(("Customer", Or(s.CustomerName, "Not recorded")));
         if (!string.IsNullOrWhiteSpace(s.CustomerReference)) who.Add(("Reference", s.CustomerReference));
         if (baseSnap is not null)
         {
